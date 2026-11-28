@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نموذج جمع البيانات - جمعية فلسطين الغد</title>
+<title>نموذج التقدم لوظيفة - جمعية فلسطين الغد</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -106,7 +106,7 @@ textarea { resize:vertical; min-height:72px; }
 <div id="check-screen">
   <div class="check-card">
     <div class="logo" style="width:110px;height:110px;margin:0 auto 10px"><img src="logo2.png" alt="جمعية فلسطين الغد"></div>
-    <h2>نموذج جمع البيانات</h2>
+    <h2>نموذج التقدم لوظيفة</h2>
     <p>أدخل رقم هويتك ثم اختر العملية</p>
     <div class="fg" style="text-align:right;margin-bottom:14px">
       <label>رقم الهوية <span class="req">*</span></label>
@@ -123,7 +123,7 @@ textarea { resize:vertical; min-height:72px; }
 <div class="page-header">
   <div class="logo"><img src="logo2.png" alt="جمعية فلسطين الغد"></div>
   <div style="font-size:12px;color:var(--gray);margin-bottom:6px">جمعية فلسطين الغد للتنمية المجتمعية</div>
-  <h1>نموذج جمع البيانات</h1>
+  <h1>نموذج التقدم لوظيفة</h1>
   <p class="subtitle">يرجى تعبئة البيانات بدقة</p>
   <div class="divider"></div>
 </div>
@@ -131,6 +131,24 @@ textarea { resize:vertical; min-height:72px; }
 <div class="note">⚠️ الحقول المعلّمة بـ <span style="color:red;font-weight:700">*</span> إلزامية. تحقق من البيانات قبل الإرسال.</div>
 
 <form id="frm" novalidate>
+  <div class="card">
+    <div class="card-head"><span class="ico">💼</span><span class="ttl">الوظيفة</span></div>
+    <div class="card-body">
+      <div class="fg full">
+        <label>نوع الوظيفة <span class="req">*</span></label>
+        <select id="job">
+          <option value="">اختر نوع الوظيفة</option>
+          <option>مدخل بيانات</option>
+          <option>منسق ميداني</option>
+          <option>موظف متابعة وتقييم</option>
+          <option>موظف مشتريات (دوام جزئي)</option>
+          <option>عامل/ة ميداني/ة</option>
+        </select>
+        <span class="emsg" id="e_job">⚠ يرجى اختيار نوع الوظيفة</span>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-head"><span class="ico">👤</span><span class="ttl">البيانات الشخصية</span></div>
     <div class="card-body">
@@ -207,7 +225,7 @@ textarea { resize:vertical; min-height:72px; }
 <div class="toast" id="toast"></div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKlBkDYsqLRwvISSFSHkI9TViBpKX1fOkzgEWgC5xnDeYlV9ZAYGtBVVj4SeNVE-4i/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxSkGefszvDx3zZnI1RBq0c5F2gO2Y7LLH112uBpRJYisqxMhZOf0GVe5v0pLxlFjd/exec';
 
 const $ = id => document.getElementById(id);
 const d9 = v => /^\d{9}$/.test(v);
@@ -270,6 +288,7 @@ $('btn-edit').addEventListener('click', async () => {
 });
 
 function fillForm(d) {
+  $('job').value = d['نوع_الوظيفة'] || '';
   $('n1').value = d['الاسم_الأول'] || ''; $('n2').value = d['الاسم_الثاني'] || '';
   $('n3').value = d['الاسم_الثالث'] || ''; $('n4').value = d['الاسم_الرابع'] || '';
   $('nid').value = d['رقم_الهوية'] || ''; $('phone').value = d['رقم_الجوال'] || '';
@@ -282,6 +301,7 @@ $('consent-wrap').addEventListener('click', e => { if (e.target.id !== 'consent'
 
 function validate() {
   let ok = true;
+  ok &= setErr('job', !$('job').value);
   const namesBad = ['n1', 'n2', 'n3', 'n4'].some(i => !$(i).value.trim());
   $('e_names').classList.toggle('show', namesBad); if (namesBad) ok = false;
   ok &= setErr('phone', !phoneOk($('phone').value.trim()));
@@ -305,6 +325,7 @@ $('frm').addEventListener('submit', async e => {
   }
   const names = ['n1', 'n2', 'n3', 'n4'].map(i => $(i).value.trim());
   const payload = {
+    'نوع_الوظيفة': $('job').value,
     'الاسم_الأول': names[0], 'الاسم_الثاني': names[1], 'الاسم_الثالث': names[2], 'الاسم_الرابع': names[3],
     'رقم_الهوية': $('nid').value.trim(), 'رقم_الجوال': $('phone').value.trim(),
     'تاريخ_الميلاد': $('dob').value, 'المؤهل_العلمي': $('edu').value,
